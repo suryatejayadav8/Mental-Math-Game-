@@ -33,6 +33,7 @@ public class ScoreManager {
      */
     public boolean saveScore(Score score) {
         lastErrorMessage = null;
+        PlayerManager.ensurePasswordColumnExists();
         String sql = "INSERT INTO scores (player_id, difficulty, total_questions, correct_answers, score, time_taken) " +
                      "VALUES (?, ?, ?, ?, ?, ?)";
 
@@ -101,6 +102,7 @@ public class ScoreManager {
      * @return List of top Score records with player names
      */
     public List<Score> getTopScores(int limit) {
+        PlayerManager.ensurePasswordColumnExists();
         List<Score> leaderboard = new ArrayList<>();
         String sql = "SELECT s.score_id, s.player_id, p.player_name, s.difficulty, s.total_questions, " +
                      "       s.correct_answers, s.score, s.time_taken, s.played_at " +

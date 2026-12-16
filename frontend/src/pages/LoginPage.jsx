@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LogIn, User, AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
+import { LogIn, User, Lock, AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
   const [playerName, setPlayerName] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const { login, loading } = useAuth();
   const navigate = useNavigate();
@@ -20,10 +21,10 @@ export default function LoginPage() {
     }
 
     try {
-      await login(trimmed);
+      await login(trimmed, password);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.message || 'Login failed. Please verify your player name.');
+      setError(err.message || 'Login failed. Please verify your player name and password.');
     }
   };
 
@@ -46,7 +47,7 @@ export default function LoginPage() {
           </div>
           <h2 style={{ fontSize: '24px', fontWeight: 800, marginBottom: '6px' }}>Player Login</h2>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
-            Enter your registered player name to continue
+            Enter your credentials to continue
           </p>
         </div>
 
@@ -91,6 +92,30 @@ export default function LoginPage() {
                 style={{ paddingLeft: '40px' }}
               />
               <User size={18} color="#64748B" style={{ position: 'absolute', left: '14px', top: '15px' }} />
+            </div>
+          </div>
+
+          <div>
+            <label style={{
+              display: 'block',
+              fontSize: '13px',
+              fontWeight: 600,
+              color: 'var(--text-secondary)',
+              marginBottom: '8px',
+            }}>
+              Password
+            </label>
+            <div style={{ position: 'relative' }}>
+              <input
+                type="password"
+                className="form-input"
+                placeholder="Enter password (if configured)"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
+                style={{ paddingLeft: '40px' }}
+              />
+              <Lock size={18} color="#64748B" style={{ position: 'absolute', left: '14px', top: '15px' }} />
             </div>
           </div>
 

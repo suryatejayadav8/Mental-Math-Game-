@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Sparkles, User, AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
+import { Sparkles, User, Lock, AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
 
 export default function RegisterPage() {
   const [playerName, setPlayerName] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const { register, loading } = useAuth();
   const navigate = useNavigate();
@@ -29,8 +31,18 @@ export default function RegisterPage() {
       return;
     }
 
+    if (password && password.length < 6) {
+      setError('Password must be at least 6 characters long.');
+      return;
+    }
+
+    if ((password || confirmPassword) && password !== confirmPassword) {
+      setError('Passwords do not match. Please re-enter.');
+      return;
+    }
+
     try {
-      await register(trimmed);
+      await register(trimmed, password);
       navigate('/dashboard');
     } catch (err) {
       setError(err.message || 'Registration failed. That name might already be taken.');
@@ -56,7 +68,7 @@ export default function RegisterPage() {
           </div>
           <h2 style={{ fontSize: '24px', fontWeight: 800, marginBottom: '6px' }}>Create Account</h2>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
-            Choose a unique username to track your scores in MySQL
+            Choose a unique username and password to track scores
           </p>
         </div>
 
@@ -78,7 +90,7 @@ export default function RegisterPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div>
             <label style={{
               display: 'block',
@@ -104,6 +116,54 @@ export default function RegisterPage() {
             </div>
           </div>
 
+          <div>
+            <label style={{
+              display: 'block',
+              fontSize: '13px',
+              fontWeight: 600,
+              color: 'var(--text-secondary)',
+              marginBottom: '8px',
+            }}>
+              Password (min. 6 characters)
+            </label>
+            <div style={{ position: 'relative' }}>
+              <input
+                type="password"
+                className="form-input"
+                placeholder="Choose a secure password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
+                style={{ paddingLeft: '40px' }}
+              />
+              <Lock size={18} color="#64748B" style={{ position: 'absolute', left: '14px', top: '15px' }} />
+            </div>
+          </div>
+
+          <div>
+            <label style={{
+              display: 'block',
+              fontSize: '13px',
+              fontWeight: 600,
+              color: 'var(--text-secondary)',
+              marginBottom: '8px',
+            }}>
+              Confirm Password
+            </label>
+            <div style={{ position: 'relative' }}>
+              <input
+                type="password"
+                className="form-input"
+                placeholder="Re-enter your password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                disabled={loading}
+                style={{ paddingLeft: '40px' }}
+              />
+              <Lock size={18} color="#64748B" style={{ position: 'absolute', left: '14px', top: '15px' }} />
+            </div>
+          </div>
+
           <button
             type="submit"
             className="btn btn-emerald"
@@ -112,11 +172,11 @@ export default function RegisterPage() {
           >
             {loading ? (
               <>
-                <Loader2 size={18} className="animate-spin" /> Registering...
+                <Loader2 size={18} className="animate-spin" /> Creating Account...
               </>
             ) : (
               <>
-                Create Account & Play <ArrowRight size={18} />
+                Register & Start Playing <ArrowRight size={18} />
               </>
             )}
           </button>
@@ -131,7 +191,7 @@ export default function RegisterPage() {
           color: 'var(--text-secondary)',
         }}>
           Already have an account?{' '}
-          <Link to="/login" style={{ color: '#38BDF8', fontWeight: 600, textDecoration: 'none' }}>
+          <Link to="/login" style={{ color: '#34D399', fontWeight: 600, textDecoration: 'none' }}>
             Login here
           </Link>
         </div>

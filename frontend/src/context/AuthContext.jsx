@@ -23,10 +23,10 @@ export function AuthProvider({ children }) {
     }
   }, [player]);
 
-  const login = async (playerName) => {
+  const login = async (playerName, password) => {
     setLoading(true);
     try {
-      const response = await api.auth.login(playerName);
+      const response = await api.auth.login(playerName, password);
       if (response && response.player) {
         setPlayer(response.player);
         return { success: true, player: response.player };
@@ -37,10 +37,10 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const register = async (playerName) => {
+  const register = async (playerName, password) => {
     setLoading(true);
     try {
-      const response = await api.auth.register(playerName);
+      const response = await api.auth.register(playerName, password);
       if (response && response.player) {
         setPlayer(response.player);
         return { success: true, player: response.player };

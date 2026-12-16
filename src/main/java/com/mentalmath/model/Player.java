@@ -1,5 +1,6 @@
 package com.mentalmath.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.sql.Timestamp;
 
 /**
@@ -11,6 +12,9 @@ public class Player {
     private String playerName;
     private Timestamp createdAt;
 
+    @JsonIgnore
+    private String passwordHash;
+
     public Player() {
     }
 
@@ -18,6 +22,13 @@ public class Player {
         this.playerId = playerId;
         this.playerName = playerName;
         this.createdAt = createdAt;
+    }
+
+    public Player(int playerId, String playerName, Timestamp createdAt, String passwordHash) {
+        this.playerId = playerId;
+        this.playerName = playerName;
+        this.createdAt = createdAt;
+        this.passwordHash = passwordHash;
     }
 
     public Player(String playerName) {
@@ -46,6 +57,15 @@ public class Player {
 
     public void setCreatedAt(Timestamp createdAt) {
         this.createdAt = createdAt;
+    }
+
+    @JsonIgnore
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     @Override

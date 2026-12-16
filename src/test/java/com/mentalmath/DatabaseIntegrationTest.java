@@ -24,6 +24,19 @@ public class DatabaseIntegrationTest {
     }
 
     @Test
+    public void testInspectSchema() throws Exception {
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            java.sql.DatabaseMetaData meta = conn.getMetaData();
+            try (java.sql.ResultSet rs = meta.getColumns("mental_math_game", null, "players", null)) {
+                System.out.println("=== COLUMNS IN PLAYERS TABLE ===");
+                while (rs.next()) {
+                    System.out.println("Column: " + rs.getString("COLUMN_NAME") + " | Type: " + rs.getString("TYPE_NAME") + " | Nullable: " + rs.getString("IS_NULLABLE"));
+                }
+            }
+        }
+    }
+
+    @Test
     public void testDatabaseConnection() throws Exception {
         try (Connection conn = DatabaseConnection.getConnection()) {
             assertNotNull("Connection should not be null", conn);
