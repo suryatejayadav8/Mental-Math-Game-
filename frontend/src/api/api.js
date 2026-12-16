@@ -1,13 +1,25 @@
 /**
  * Centralized API service connecting the React frontend to the Spring Boot REST API.
- * Uses VITE_API_BASE_URL when provided, falling back to localhost:8082 in development
- * and the Railway production backend URL in production builds.
+ * Uses VITE_API_BASE_URL when configured to a real backend URL, falling back to
+ * http://localhost:8082 in development and the Railway backend URL in production builds.
  */
-const DEFAULT_API_URL = import.meta.env.PROD
-  ? 'https://mental-math-backend-production.up.railway.app'
-  : 'http://localhost:8082';
+const PRODUCTION_BACKEND_URL = 'https://mental-math-backend-production.up.railway.app';
+const LOCAL_BACKEND_URL = 'http://localhost:8082';
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_URL).replace(/\/+$/, '');
+function resolveBaseUrl() {
+  const configured = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+  if (import.meta.env.PROD) {
+    const isInvalidProdUrl =
+      !configured ||
+      configured.includes('your-backend.onrender.com') ||
+      configured.includes('your-app.onrender.com') ||
+      /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configured);
+    return isInvalidProdUrl ? PRODUCTION_BACKEND_URL : configured;
+  }
+  return configured || LOCAL_BACKEND_URL;
+}
+
+const BASE_URL = resolveBaseUrl();
 
 async function handleResponse(response) {
   const contentType = response.headers.get('content-type');
